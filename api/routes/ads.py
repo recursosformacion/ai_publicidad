@@ -597,18 +597,29 @@ def _render_layout_html(
                     )
                 )
                 continue
-        alt = html.escape(creative.alt_text or "", quote=True)
+        alt = html.escape(creative.alt_text or "Publicidad", quote=True)
         width, height = option.width, option.height
-        tall_image = height > width * 1.5
-        image_html = ""
         if creative.image_url:
             image_url = html.escape(creative.image_url, quote=True)
-            image_max_height = "82%" if tall_image else "44%"
-            image_html = (
+            rendered.append(
+                f'<a class="ap-ad-card ap-ad-{kind}" href="{link}" target="_blank" '
+                'rel="sponsored noopener noreferrer" '
+                f'aria-label="{alt}" '
+                f'data-ad-id="{creative.id}" data-kind="{kind}" data-format="{fmt_code}" '
+                f'data-x="{x}" data-y="{y}" data-width="{width}" data-height="{height}" '
+                f'data-impression-id="{html.escape(token, quote=True)}" '
+                f'style="position:absolute;left:{x}px;top:{y}px;width:{width}px;height:{height}px;'
+                'box-sizing:border-box;overflow:hidden;display:block;padding:0;'
+                'border-radius:8px;background:transparent;text-decoration:none">'
                 f'<img class="ap-ad-image" src="{image_url}" alt="{alt}" '
-                f'style="display:block;max-width:100%;max-height:{image_max_height};'
-                'object-fit:contain;margin:0 auto 6px">'
+                'style="display:block;width:100%;height:100%;object-fit:contain;border:0">'
+                '<span style="position:absolute;left:6px;top:4px;z-index:2;pointer-events:none;'
+                'padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.82);'
+                'font:600 9px/1.2 system-ui,sans-serif;letter-spacing:.04em;'
+                'text-transform:uppercase;color:#475569">Publicidad</span>'
+                "</a>"
             )
+            continue
 
         compact = width <= 240
         card_font = "12px/1.35" if compact else "14px/1.35"
@@ -621,15 +632,13 @@ def _render_layout_html(
                 '<span style="display:block;font-size:11px;color:#2367a8">'
                 f'{html.escape(creative.destination_url, quote=True)}</span>'
             )
-        text_html = ""
-        if not (creative.image_url and tall_image):
-            text_html = (
-                '<strong style="display:block;max-width:100%;overflow-wrap:break-word;'
-                f'font-size:{title_font}">{title}</strong>'
-                '<span style="display:block;max-width:100%;overflow-wrap:anywhere;'
-                f'font-size:{body_font}">{body}</span>'
-                f"{url_html}"
-            )
+        text_html = (
+            '<strong style="display:block;max-width:100%;overflow-wrap:break-word;'
+            f'font-size:{title_font}">{title}</strong>'
+            '<span style="display:block;max-width:100%;overflow-wrap:anywhere;'
+            f'font-size:{body_font}">{body}</span>'
+            f"{url_html}"
+        )
         rendered.append(
             f'<a class="ap-ad-card ap-ad-{kind}" href="{link}" target="_blank" '
             'rel="sponsored noopener noreferrer" '
@@ -643,7 +652,7 @@ def _render_layout_html(
             f'color:#1f3347;text-decoration:none;font:{card_font} system-ui,sans-serif">'
             '<span style="position:absolute;left:7px;top:4px;font-size:9px;letter-spacing:.04em;'
             'text-transform:uppercase;color:#6b7b8c">Publicidad</span>'
-            f"{image_html}{text_html}"
+            f"{text_html}"
             "</a>"
         )
     outer_surface = "background:transparent;border:0"

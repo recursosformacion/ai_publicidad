@@ -310,9 +310,71 @@ def test_tall_image_creative_fills_the_card_without_text_overlay(client, test_en
         },
     )
     assert response.status_code == 200
-    assert 'max-height:82%' in response.text
+    assert 'width:100%;height:100%' in response.text
     assert "Skyscraper de prueba" not in response.text
     assert "Texto que no debe tapar la imagen." not in response.text
+    assert "https://openmusicrepository.com/" not in response.text
+
+
+def test_horizontal_banner_image_renders_without_title_or_raw_url(client, test_engine):
+    leaderboard = _make_format(client, "banner_728x90", 728, 90, "banner")
+    campaign = client.post(
+        "/api/v1/admin/campaigns",
+        json={
+            "name": "Banner horizontal",
+            "status": "active",
+            "starts_at": None,
+            "ends_at": None,
+            "priority": 10,
+            "is_house_ad": True,
+        },
+    )
+    assert campaign.status_code == 201, campaign.text
+    creative = client.post(
+        "/api/v1/admin/creatives",
+        json={
+            "campaign_id": campaign.json()["id"],
+            "title": "Prueba OSAP 728x90",
+            "body": "Texto interno",
+            "image_url": "https://example.org/banner-728x90.png",
+            "alt_text": "OpenMusicRepository",
+            "format": "image",
+            "language": "es",
+            "destination_url": "https://openmusicrepository.com/",
+            "status": "approved",
+            "ad_format_ids": [leaderboard],
+        },
+    )
+    assert creative.status_code == 201, creative.text
+    for rule_type, rule_value in (("application", "osap"), ("placement", "content_bottom")):
+        rule = client.post(
+            "/api/v1/admin/targeting-rules",
+            json={
+                "creative_id": creative.json()["id"],
+                "rule_type": rule_type,
+                "rule_value": rule_value,
+                "effect": "include",
+            },
+        )
+        assert rule.status_code == 201, rule.text
+
+    response = client.post(
+        "/api/v1/ads/compose",
+        json={
+            "application": "osap",
+            "page": {"type": "static_page", "language": "es"},
+            "placement": "content_bottom",
+            "device": "desktop",
+            "mode": "fixed_format",
+            "format_code": "banner_728x90",
+        },
+    )
+    assert response.status_code == 200
+    assert 'class="ap-ad-image"' in response.text
+    assert 'width:100%;height:100%' in response.text
+    assert "Prueba OSAP 728x90" not in response.text
+    assert "Texto interno" not in response.text
+    assert "https://openmusicrepository.com/" not in response.text
 
 
 def test_area_optimizer_chooses_four_squares_over_two_rectangles(client, test_engine):
