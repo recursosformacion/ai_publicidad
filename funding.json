@@ -1,0 +1,73 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Miguel García García",
+    "email": "admin@openmusicrepository.com",
+    "description": "Mantenedor de OpenMusicRepository (OSAP), una plataforma abierta para descubrir obras musicales, localizar partituras y recursos relacionados, y conectar el catálogo con grabaciones y vídeos. El proyecto combina un motor de resolución de recursos, servicios de almacenamiento, identidad, soporte y herramientas de importación y revisión.",
+    "webpageUrl": {
+      "url": "https://openmusicrepository.com"
+    }
+  },
+  "projects": [
+    {
+      "guid": "ai-publicidad",
+      "name": "ai_publicidad",
+      "description": "Servicio independiente de publicidad directa para OSAP y OpenMusicRepository: campañas, creatividades, segmentación, composición de anuncios, impresiones, clics y redirecciones.",
+      "webpageUrl": {
+        "url": "https://github.com/recursosformacion/ai_publicidad"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/recursosformacion/ai_publicidad"
+      },
+      "licenses": [
+        "spdx:GPL-3.0-only"
+      ],
+      "tags": [
+        "advertising",
+        "campaigns",
+        "marketing",
+        "api",
+        "osap"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "osap-support",
+        "type": "payment-provider",
+        "address": "https://app.openmusicrepository.com/support",
+        "description": "Donaciones puntuales y membresías mediante OSAP Support (PayPal). Requiere iniciar sesión en OSAP."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "maintenance-yearly",
+        "status": "active",
+        "name": "Mantenimiento anual",
+        "description": "Financiación para el mantenimiento de servidores, almacenamiento, copias de seguridad y desarrollo continuo de OpenMusicRepository y sus servicios.",
+        "amount": 10000,
+        "currency": "EUR",
+        "frequency": "yearly",
+        "channels": [
+          "osap-support"
+        ]
+      },
+      {
+        "guid": "goodwill-one-time",
+        "status": "active",
+        "name": "Apoyo puntual",
+        "description": "Aportación libre para apoyar el catálogo abierto y la comunidad OSAP.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "osap-support"
+        ]
+      }
+    ]
+  }
+}
